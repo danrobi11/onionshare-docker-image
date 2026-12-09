@@ -101,7 +101,6 @@ RUN dnf install -y --setopt=install_weak_deps=False \
     torsocks \
     vulkan-loader \
     python3.13 \
-    python3.13-pip \
     xcb-util-cursor \
     xcb-util-image \
     xcb-util-keysyms \
@@ -116,6 +115,10 @@ RUN dnf install -y --setopt=install_weak_deps=False \
     && test -x /usr/bin/tor \
     && test -f /usr/share/tor/geoip
 
+# Rawhide has python3.13 and no python3.13-pip package. get-pip.py
+# installs pip for that interpreter. The build tools stay so a later
+# rebuild can compile a dependency that has no wheel.
+
 RUN dnf install -y --setopt=install_weak_deps=False \
     git \
     gcc \
@@ -126,6 +129,9 @@ RUN dnf install -y --setopt=install_weak_deps=False \
     && git clone --depth 1 --branch v2.7.3 --progress \
         https://github.com/onionshare/onionshare.git /tmp/onionshare \
     && test "$(git -C /tmp/onionshare rev-parse HEAD)" = "17a58b35b508b08414003d1d454d6bbf229e66a5" \
+    && python3.13 -c "import urllib.request; urllib.request.urlretrieve('https://bootstrap.pypa.io/get-pip.py', '/tmp/get-pip.py')" \
+    && python3.13 /tmp/get-pip.py --no-cache-dir --break-system-packages \
+    && rm -f /tmp/get-pip.py \
     && python3.13 -m pip install --no-cache-dir --break-system-packages /tmp/onionshare/cli \
     && python3.13 -m pip install --no-cache-dir --break-system-packages --no-deps /tmp/onionshare/desktop \
     && python3.13 -m pip install --no-cache-dir --break-system-packages 'PySide6==6.8.2.1' python-gnupg \
