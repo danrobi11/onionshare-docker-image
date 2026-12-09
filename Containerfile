@@ -134,14 +134,6 @@ RUN dnf install -y --setopt=install_weak_deps=False \
     && rm -f "$(dirname "$(command -v onionshare)")/onionshare-cli" \
     && test ! -e /usr/local/bin/onionshare-cli \
     && rm -rf /tmp/onionshare \
-    && dnf remove -y \
-        git \
-        gcc \
-        python3.13-devel \
-        python3.13-pip \
-        libffi-devel \
-        openssl-devel \
-        pkgconf-pkg-config \
     && dnf clean all \
     && test -x /usr/local/bin/onionshare \
     && test -x /usr/bin/python3.13
